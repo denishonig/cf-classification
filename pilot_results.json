@@ -1,0 +1,227 @@
+[
+  {
+    "application_id": "CFP-001",
+    "primary": "P2",
+    "secondary": [],
+    "topic": "ARCH",
+    "ai_role": "tool",
+    "problem": "Интеграция компонентов и устойчивость системы",
+    "confidence": "medium",
+    "status": "classified",
+    "needs_review": true,
+    "evidence": {
+      "P2": "Разделение обработки, интеграция аппаратных компонентов и проверка устойчивости системы."
+    }
+  },
+  {
+    "application_id": "CFP-002",
+    "primary": "P2",
+    "secondary": [],
+    "topic": "QUALITY",
+    "ai_role": "none",
+    "problem": "Выбор тестовой инфраструктуры с учётом ограничений",
+    "confidence": "high",
+    "status": "classified",
+    "needs_review": false,
+    "evidence": {
+      "P2": "Выбор между физической и виртуальной тестовой инфраструктурой с обсуждением затрат."
+    }
+  },
+  {
+    "application_id": "CFP-003",
+    "primary": "P2",
+    "secondary": [
+      "P1"
+    ],
+    "topic": "ARCH",
+    "ai_role": "none",
+    "problem": "Согласованность распределённых систем",
+    "confidence": "high",
+    "status": "classified",
+    "needs_review": false,
+    "evidence": {
+      "P2": "Проектирование состояний при неопределённости внешних операций.",
+      "P1": "Различие между истечением таймаута и фактическим завершением операции."
+    }
+  },
+  {
+    "application_id": "CFP-004",
+    "primary": "P2",
+    "secondary": [
+      "P5"
+    ],
+    "topic": "AI_ML",
+    "ai_role": "central",
+    "problem": "Масштабирование инфраструктуры работы агентов",
+    "confidence": "medium",
+    "status": "classified",
+    "needs_review": true,
+    "evidence": {
+      "P2": "Устройство платформы доставки конфигураций и сравнение вариантов реализации.",
+      "P5": "Перенос практики отдельной команды на всю организацию."
+    }
+  },
+  {
+    "application_id": "CFP-005",
+    "primary": "P4",
+    "secondary": [
+      "P5"
+    ],
+    "topic": "MANAGEMENT",
+    "ai_role": "none",
+    "problem": "Поставка ценности до её утраты",
+    "confidence": "high",
+    "status": "classified",
+    "needs_review": false,
+    "evidence": {
+      "P4": "Сокращение времени до поставки полезного результата и разбор утраты ценности.",
+      "P5": "Изменение взаимодействия ролей и распределения ответственности."
+    }
+  },
+  {
+    "application_id": "CFP-006",
+    "primary": "P5",
+    "secondary": [],
+    "topic": "MANAGEMENT",
+    "ai_role": "none",
+    "problem": "Осмысленный контроль эффективности",
+    "confidence": "high",
+    "status": "classified",
+    "needs_review": false,
+    "evidence": {
+      "P5": "Разбор того, что измерения активности говорят об эффективности команды."
+    }
+  },
+  {
+    "application_id": "CFP-007",
+    "primary": "P5",
+    "secondary": [
+      "P2"
+    ],
+    "topic": "MANAGEMENT",
+    "ai_role": "tool",
+    "problem": "Ответственность и качество при ограниченных ресурсах",
+    "confidence": "medium",
+    "status": "classified",
+    "needs_review": true,
+    "evidence": {
+      "P5": "Перераспределение функций при уменьшении команды.",
+      "P2": "Связь сокращения инженерных функций с накоплением рисков качества."
+    }
+  },
+  {
+    "application_id": "CFP-008",
+    "primary": "P5",
+    "secondary": [],
+    "topic": "CAREER",
+    "ai_role": "none",
+    "problem": "Различия управленческих ролей",
+    "confidence": "high",
+    "status": "classified",
+    "needs_review": false,
+    "evidence": {
+      "P5": "Различия ответственности и ожиданий от управленческих ролей."
+    }
+  },
+  {
+    "application_id": "CFP-009",
+    "primary": "P5",
+    "secondary": [],
+    "topic": "MANAGEMENT",
+    "ai_role": "none",
+    "problem": "Границы ответственности профессиональных ролей",
+    "confidence": "high",
+    "status": "classified",
+    "needs_review": false,
+    "evidence": {
+      "P5": "Разбор ожиданий, полномочий и взаимодействия разных профессий."
+    }
+  },
+  {
+    "application_id": "CFP-010",
+    "primary": "P5",
+    "secondary": [],
+    "topic": "MANAGEMENT",
+    "ai_role": "central",
+    "problem": "Ответственность при делегировании работы AI",
+    "confidence": "high",
+    "status": "classified",
+    "needs_review": false,
+    "evidence": {
+      "P5": "Договорённости о проверке результатов и ответственности при работе с AI."
+    }
+  },
+  {
+    "application_id": "CFP-011",
+    "primary": "P5",
+    "secondary": [],
+    "topic": "MANAGEMENT",
+    "ai_role": "none",
+    "problem": "Развитие специалистов в рабочем цикле",
+    "confidence": "high",
+    "status": "classified",
+    "needs_review": false,
+    "evidence": {
+      "P5": "Встраивание развития сотрудников в реальную работу."
+    }
+  },
+  {
+    "application_id": "CFP-012",
+    "primary": "P5",
+    "secondary": [],
+    "topic": "MANAGEMENT",
+    "ai_role": "none",
+    "problem": "Самоорганизация и распределение ответственности",
+    "confidence": "high",
+    "status": "classified",
+    "needs_review": false,
+    "evidence": {
+      "P5": "Изменение структуры R&D и механизмов совместной ответственности."
+    }
+  },
+  {
+    "application_id": "CFP-013",
+    "primary": "P5",
+    "secondary": [],
+    "topic": "MANAGEMENT",
+    "ai_role": "none",
+    "problem": "Управленческие решения в неопределённости",
+    "confidence": "medium",
+    "status": "classified",
+    "needs_review": true,
+    "evidence": {
+      "P5": "Практики принятия управленческих решений и когнитивные ограничения."
+    }
+  },
+  {
+    "application_id": "CFP-014",
+    "primary": null,
+    "secondary": [],
+    "topic": "CAREER",
+    "ai_role": "none",
+    "problem": "Поиск работы и состояние рынка; AI упоминается как фон рынка, не как центральный предмет или инструмент доклада.",
+    "confidence": "medium",
+    "status": "out_of_scope",
+    "needs_review": true,
+    "evidence": {}
+  },
+  {
+    "application_id": "CFP-015",
+    "primary": "P5",
+    "secondary": [
+      "P4",
+      "P3"
+    ],
+    "topic": "PRODUCT",
+    "ai_role": "central",
+    "problem": "Изменение роли продакта и ответственности за ценность",
+    "confidence": "medium",
+    "status": "classified",
+    "needs_review": true,
+    "evidence": {
+      "P5": "Изменение роли и компетенций продакт-менеджера.",
+      "P4": "Экономический эффект и проверка продуктовых решений.",
+      "P3": "Сценарии самостоятельности агентов в будущей продуктовой работе."
+    }
+  }
+]
