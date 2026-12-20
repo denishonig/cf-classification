@@ -15,15 +15,15 @@ from urllib.parse import urlparse
 
 import requests
 
-BOARDS = [1976042, 1976041, 1976043, 1984076, 1984078, 1976046]
+BOARDS = [1976042, 1976041, 1976043, 1984076, 1984078, 1976046, 2000710, 1988186]
 SD_BOARD = 1984210
 # Source label -> target field name, multiple choices, optional aliases.
 FIELDS = {
-    'Формат выступления': ('Формат выступления', False, ['Формат']),
-    'Аудитория': ('Аудитория', True, []),
-    'Ключевые темы и технологии': ('Ключевые темы и технологии', True, ['Темы и технологии']),
-    'Уровень сложности': ('Сложность', False, ['Уровень сложности']),
-    'Компания': ('Компания', False, []),
+    'Формат выступления': ('DB: Формат выступления', False, []),
+    'Аудитория': ('DB: Аудитория', True, []),
+    'Ключевые темы и технологии': ('DB: Ключевые темы и технологии', True, []),
+    'Уровень сложности': ('DB: Уровень сложности', False, ['Уровень сложности']),
+#    'Компания': ('Компания', False, []),
 }
 STOP = ['БИО', 'Биография', 'Профиль', 'Должность', 'Email', 'E-mail', 'Телефон', 'Тезисы', 'Название доклада', 'Ссылки', 'Telegram']
 
@@ -135,15 +135,42 @@ class API:
                 break
 
 
-def resolve_fields(api):
-    props = api.call('GET','/company/custom-properties')
+def resolve_fields(api, debug=False):
+    path = '/company/custom-properties'
+    if debug:
+        print(f'[debug] GET {path}', file=sys.stderr)
+    props = api.call('GET', path)
     if not isinstance(props,list):
-        raise RuntimeError('Неожиданный формат списка пользовательских полей')
+        raise RuntimeError(f'{path}: ожидался список, получен {type(props).__name__}')
+    if debug:
+        print(f'[debug] Полей в ответе: {len(props)}', file=sys.stderr)
+    for index, prop in enumerate(props):
+        if not isinstance(prop, dict):
+            raise RuntimeError(f'{path}: элемент {index} имеет тип {type(prop).__name__}, ожидался объект')
+        if debug:
+            metadata = ' '.join(
+                f'{key}={prop[key]!r}' if key in prop else f'{key}=<нет ключа>'
+                for key in ('id', 'name', 'condition', 'type', 'multi_select')
+            )
+            print(f'[debug] {metadata}', file=sys.stderr)
     result = {}
     for source,(name,multi,aliases) in FIELDS.items():
-        candidates = [p for p in props if p.get('condition','active')=='active' and norm(p.get('name','')) in {norm(n) for n in [name]+aliases}]
+        names = [name, *aliases]
+        normalized_names = {norm(field_name) for field_name in names}
+        by_name = [p for p in props if norm(p.get('name', '')) in normalized_names]
+        candidates = [p for p in by_name if p.get('condition', 'active') == 'active']
+        if debug:
+            print(
+                f'[debug] Поиск {names!r}: совпадений по имени {len(by_name)}, '
+                f'после фильтра condition {len(candidates)}, ожидается multi_select={multi}',
+                file=sys.stderr,
+            )
         if len(candidates)!=1:
-            raise RuntimeError(f'{name}: найдено полей {len(candidates)}; создайте одно поле или уточните FIELDS в скрипте')
+            raise RuntimeError(
+                f'{name}: найдено активных полей {len(candidates)} '
+                f'(по имени {len(by_name)} из {len(props)}). '
+                'Запустите с --debug, чтобы увидеть метаданные полей.'
+            )
         p = candidates[0]
         if p.get('type')!='select' or bool(p.get('multi_select'))!=multi:
             raise RuntimeError(f'{name}: неверный тип поля (ожидается {"мультиселект" if multi else "селект"})')
@@ -186,6 +213,7 @@ def main():
     p.add_argument('--apply',action='store_true',help='разрешить запись')
     p.add_argument('--create-options',action='store_true',help='разрешить создание недостающих вариантов (только с --apply)')
     p.add_argument('--report',default='cfp_migration_report.jsonl')
+    p.add_argument('--debug', action='store_true', help='показать метаданные и результаты поиска полей в stderr')
     p.add_argument('--url',default=os.getenv('KAITEN_URL'))
     args=p.parse_args()
     if args.create_options and not args.apply:
@@ -199,7 +227,7 @@ def main():
     if not token:
         p.error('Пустой токен')
     api=API(args.url,token)
-    props=resolve_fields(api)
+    props=resolve_fields(api, debug=args.debug)
     catalogs={k:options(api,v['id']) for k,v in props.items()}
     # Freeze the set of IDs before changes; do not paginate while writing.
     ids=[args.card] if args.card else list(dict.fromkeys(c['id'] for b in boards for c in api.pages('/cards',board_id=b,condition=1)))
@@ -216,9 +244,26 @@ def main():
                 if card.get('board_id') not in boards or card.get('condition')!=1 or card.get('archived'):
                     row['status']='outside_scope'; stats['outside_scope']+=1; log(row); continue
                 old=card.get('properties')
-                if not isinstance(old,dict):
-                    raise RuntimeError('Нет объекта properties: безопасная запись невозможна')
+                properties_state = type(old).__name__ if 'properties' in card else 'ключ отсутствует'
+                if args.debug:
+                    keys = sorted(key for key in card if 'propert' in key.lower())
+                    print(
+                        f'[debug] GET /cards/{cid}: board_id={card.get("board_id")!r}, '
+                        f'properties={properties_state}, ключи свойств={keys!r}',
+                        file=sys.stderr,
+                    )
+                properties_unknown = 'properties' not in card
+                if old is None and not properties_unknown:
+                    old = {}
+                if not isinstance(old, dict):
+                    if args.apply or not properties_unknown:
+                        raise RuntimeError(f'Ожидался объект properties ({properties_state})')
+                    old = {}
                 values,warnings=extract(card.get('description'),card.get('text_format_type_id',1))
+                if properties_unknown:
+                    warning = f'properties: {properties_state}. Заполненность полей не проверена.'
+                    warnings.append(warning)
+                    print(f'Карточка {cid}: {warning}', file=sys.stderr)
                 row['warnings']=warnings
                 patch={}
                 for source,prop in props.items():
@@ -240,15 +285,22 @@ def main():
                     patch[key]=list(dict.fromkeys(result)); entry['status']='planned'
                 if args.apply and patch:
                     latest=api.call('GET',f'/cards/{cid}')
-                    if latest.get('board_id') not in boards or latest.get('condition')!=1 or latest.get('archived') or latest.get('description')!=card.get('description') or not isinstance(latest.get('properties'),dict):
+                    if latest.get('board_id') != card.get('board_id') or latest.get('condition')!=1 or latest.get('archived') or latest.get('description')!=card.get('description'):
                         raise RuntimeError('Карточка изменилась перед записью; повторите миграцию')
-                    patch={k:v for k,v in patch.items() if latest['properties'].get(k) in (None,[], '')}
+                    latest_properties = latest.get('properties')
+                    if 'properties' not in latest or (latest_properties is not None and not isinstance(latest_properties, dict)):
+                        raise RuntimeError('При повторном чтении получен неожиданный формат properties')
+                    latest_properties = {} if latest_properties is None else latest_properties
+                    patch={k:v for k,v in patch.items() if latest_properties.get(k) in (None,[], '')}
                     if patch:
                         api.call('PATCH',f'/cards/{cid}',json={'properties':patch})
                         verified=api.call('GET',f'/cards/{cid}').get('properties',{})
-                        if any(sorted(verified.get(k) or [])!=sorted(v) for k,v in patch.items()):
+                        if not isinstance(verified, dict) or any(sorted(verified.get(k) or [])!=sorted(v) for k,v in patch.items()):
                             raise RuntimeError('Проверка после записи не совпала; проверьте карточку')
-                row['status']=('updated' if args.apply else 'planned') if patch else 'no_changes'
+                if properties_unknown:
+                    row['status'] = 'preview_unverified'
+                else:
+                    row['status']=('updated' if args.apply else 'planned') if patch else 'no_changes'
                 row['property_ids']=list(patch)
                 stats[row['status']]+=1
                 if row['warnings'] or any(e['status'] in ('unresolved','missing_source') for e in row['fields'].values()): stats['needs_review']+=1
